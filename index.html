@@ -3114,8 +3114,8 @@ function drawDecor(add, g, P, has, center, lit, clock, N, kx, room, garden35, se
     for (let i = 0; i < 8; i++) for (const d of [4, 7]) rect(g, 4, Math.round(cx + Math.cos(i * .785) * d - .5), Math.round(cy + Math.sin(i * .785) * d - .5));
   });
   if (has('cooler')) add(4.7, () => { const [a, b] = P(.75, 4.8).map(Math.round); blob(g, 9, a, b - 4, 10, 4); stand(g, prop('cooler'), a, b); const p = clock * .7 % 1; if (p < .6) rect(g, 5, a + 2, b - 23 - Math.round(p * 12), 2, 2); });
-  if (has('flower')) for (const x of [2.3, 4.85]) add(x + N + .5, () => { const [a, b] = P(x, N + .5).map(Math.round); blob(g, 3, a, b, 9, 3); stand(g, prop('flower'), a, b + 1); });
-  if (has('elephant')) add(N + 11.2, () => { const [a, b] = P(10.7, N + .75).map(Math.round); blob(g, 3, a, b - 3, 15, 5); stand(g, prop('elephant2'), a, b + 1); const t = clock % 3; if (t < .5) { const h = t < .25 ? 1 : 2; rect(g, 5, a + 9 - h, b - 34, h * 2 + 1, 1); rect(g, 5, a + 9, b - 34 - h, 1, h * 2 + 1); } });
+  if (has('flower')) for (const x of [2.3, 9.4]) add(x + N + .5, () => { const [a, b] = P(x, N + .5).map(Math.round); blob(g, 3, a, b, 9, 3); stand(g, prop('flower'), a, b + 1); });
+  if (has('elephant')) add(N + 11.7, () => { const [a, b] = P(11.2, N + .75).map(Math.round); blob(g, 3, a, b - 3, 15, 5); stand(g, prop('elephant2'), a, b + 1); const t = clock % 3; if (t < .5) { const h = t < .25 ? 1 : 2; rect(g, 5, a + 9 - h, b - 34, h * 2 + 1, 1); rect(g, 5, a + 9, b - 34 - h, 1, h * 2 + 1); } });
   if (has('lotus')) add(4.29, () => { const [a, b] = P(2.72, 3.5); stand(g, prop('lotus'), a, b - 17); });
   if (has('icebox')) add(ICEY - .33, () => { const [a, b] = P(.95, ICEY).map(Math.round); blob(g, 9, a, b - 6, 14, 5); stand(g, prop('icebox'), a, b); });
   if (has('juke')) add(JUKE[N - 13] - .33, () => { const [a, b] = P(.95, JUKE[N - 13]).map(Math.round); blob(g, 9, a, b - 5, 15, 6); stand(g, prop('juke'), a, b); const f = clock * .8 % 1; for (const [x, z] of [[-11, 11], [3.5, 5]]) hx(g, 'rgba(255,255,255,.75)', a + x, b - z - 3 - f * 12, 2, 3); });
