@@ -4652,6 +4652,7 @@ const vis = q => { const e = typeof q === 'string' ? document.querySelector(q) :
 function coach() { // ขั้นนี้พูดอะไร ชี้ที่ไหน และกดอะไรได้บ้าง
   const S = G.S, k = STEPS[tutNow() - 1], T = TU.steps[k], tab = t => ({ at: vis(`nav [data-tab=${t}]`) });
   if (replay) return { text: k === 'watch' ? T.eat : typeof T === 'string' ? T : T[0], at: k === 'watch' ? null : vis({ bar: 'header .chips', hire: 'nav [data-tab=team]', cook: 'nav [data-tab=lab]', menu: 'nav [data-tab=menu]', speed: '#speed', goal: '#today' }[k]), next: tutNow() < STEPS.length ? 'ต่อไป' : 'จบ' };
+  if (open && ['watch', 'hire', 'cook', 'menu', 'speed'].includes(k) && open !== { hire: 'team', cook: 'lab', menu: 'menu' }[k]) hide(); // หน้าอื่นเปิดค้างจะกดอะไรต่อไม่ได้ ปิดให้
   if (k === 'watch') { if (S.total > 0) { tutGo(2); return coach(); } const g = S.guests[0], st = g && ['order', 'food', 'eat'].includes(g.st) ? g.st : 'come'; return { text: speed ? T[st] : T.stop, at: speed ? null : vis('#sp1'), ok: '#speed button,#zoom button,#view', next: S.days > 2 ? 'ต่อไป' : '' }; }
   if (k === 'bar') return { text: T, at: vis('header .chips'), next: 'เข้าใจแล้ว' };
   if (k === 'hire') { if (S.staff.some(p => p.role === 'cook')) { hide(); tutGo(4); return coach(); } if (open !== 'team') return { text: T[0], ...tab('team') }; return { text: T[1], at: vis('[data-act^="hire|"][data-act$="|cook"]:not([disabled])'), ok: '[data-act^="hire|"][data-act$="|cook"]' }; }
@@ -4662,7 +4663,7 @@ function coach() { // ขั้นนี้พูดอะไร ชี้ที
     if (miss) return { text: T[1], at: vis(lab.g === DATA.ingredients[miss].group ? '#i-' + miss : '#g-' + DATA.ingredients[miss].group) };
     return lab.m !== m ? { text: T[2], at: vis('#m-' + m) } : { text: T[3], at: vis('#go') };
   }
-  if (k === 'menu') { if (open === 'menu') { looked = true; return { text: T[1], at: vis('#close'), scroll: true }; } if (looked) { tutGo(6); return coach(); } return { text: T[0], ...(vis('#sell') ? { at: vis('#sell'), ok: '#sell button,nav [data-tab=menu]' } : tab('menu')) }; }
+  if (k === 'menu') { if (open === 'menu') { looked = true; return { text: T[1], at: vis('#close'), scroll: true }; } if (looked) { tutGo(6); return coach(); } return { text: T[0], ...(vis('#sell') ? { at: vis('#sell'), ok: '#sell [data-tab=menu],nav [data-tab=menu]' } : tab('menu')) }; }
   if (k === 'speed') { if (speed === 2) { tutGo(7); return coach(); } return { text: T, at: vis('#sp2') }; }
   return { text: T, at: vis('#today'), next: `เริ่มเล่นเอง รับ ${baht(TU.reward)}` };
 }
