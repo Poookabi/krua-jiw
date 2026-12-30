@@ -33,7 +33,7 @@ header{padding:max(8px,env(safe-area-inset-top)) 12px 10px;color:var(--white);ba
 #cash{display:flex;align-items:center;gap:8px;font-size:28px;font-weight:600;line-height:1.3;color:var(--mango);white-space:nowrap}
 #cash small{font-size:16px;font-weight:500}
 #cash.neg{color:#ff9fb2}
-#cal{text-align:right;font-size:14px;line-height:1.45;font-weight:500}
+#cal{text-align:right;font-size:14px;line-height:1.45;font-weight:500;white-space:nowrap}@media(max-width:350px){#cal{font-size:12px}}
 #dayb{height:6px;background:var(--deep);margin-top:3px}#dayb i{display:block;height:100%;background:var(--mint);width:0}
 .chips{display:grid;grid-template-columns:1.25fr .85fr 1.1fr;gap:9px;margin:9px 3px 0}
 .chip{background:var(--deep);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 7px;padding:4px 7px;font-size:13px;line-height:1.4;color:#c4bccb}
@@ -140,7 +140,7 @@ textarea{width:calc(100% - 6px);margin:3px;height:88px;border:3px solid var(--in
 .item .btn.full{margin-inline:0}
 /* ลูกเล่นเสริม */
 #today{position:absolute;left:12px;top:24px;display:grid;gap:3px;text-align:left;font-size:13px;line-height:1.45;max-width:min(calc(100% - 148px),190px);background:var(--ink)}
-#today>span{display:flex;align-items:center;gap:6px;padding:2px 8px 3px;background:var(--deep);color:var(--white);min-height:24px}#today>span>i{font-style:normal;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#today>span>b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mango)}
+#today>span{display:flex;align-items:center;gap:6px;padding:2px 8px 3px;background:var(--deep);color:var(--white);min-height:24px}#today>span>i{font-style:normal;flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#today>span>b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mango)}
 #today>.goal{background:linear-gradient(90deg,var(--dgreen) var(--v),var(--plum) var(--v))}#today>.goal.ok{background:var(--green)}#today>.goal>b{color:var(--mango)}#today>.goal.ok>b{color:var(--white)}#today>.fst{background:#ff9fb2;color:var(--ink);font-weight:600}#today>.fst>b{color:var(--ink)}#today>.ev{background:var(--mango);color:var(--ink);font-weight:600;padding-left:6px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 3px 16px}.seg .btn{margin:0;padding:6px 2px 8px;min-height:44px}
 .cell{background:var(--white);--lo:#c4bccb;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 3px 9px;font-size:13px;line-height:1.35;text-align:center;min-height:88px}.cell canvas{margin-bottom:4px}.cell.no{background:var(--sand);--lo:#e0a45f;color:var(--mute)}.cell.no canvas{filter:brightness(0);opacity:.35}
@@ -171,7 +171,7 @@ textarea{width:calc(100% - 6px);margin:3px;height:88px;border:3px solid var(--in
 .seg.lands .btn{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}.pick em{font-style:normal;position:absolute;top:6px;right:6px}.pick{position:relative}.pick em canvas{margin:0}
 #body[data-page=world] .card{margin-bottom:16px}
 /* จุดภารกิจวันนี้ */
-#today u{display:flex;gap:3px;text-decoration:none}#today u i{width:8px;height:8px;background:var(--deep);border:2px solid var(--white);opacity:.75}#today u i.y{background:var(--mango);opacity:1}#today>.ok u i.y{background:var(--white)}.lads #today{max-width:min(calc(100% - 207px),190px)}@media(max-width:350px){#today{font-size:12px}#today>span{gap:4px;padding-inline:5px}}
+#today u{display:flex;gap:3px;text-decoration:none}#today u i{width:8px;height:8px;background:var(--deep);border:2px solid var(--white);opacity:.75}#today u i.y{background:var(--mango);opacity:1}#today>.ok u i.y{background:var(--white)}.lads #today{max-width:min(calc(100% - 207px),190px)}@media(max-width:379px){.lads #today{top:77px;max-width:210px}.lads #savd{top:114px}}@media(max-width:350px){#today{font-size:12px}#today>span{gap:4px;padding-inline:5px}}
 /* ทัพพีทองคำ */
 .brs{display:grid;grid-template-columns:1fr 1fr;gap:0 2px}.brc{grid-template-columns:1fr;align-content:start;justify-items:center;text-align:center;padding:10px 8px 12px}.brc h3{margin:0;font-size:18px;display:flex;gap:6px;align-items:center}.brc p{margin:0}.brc .btn{width:100%}.brp{background:#bfe9f2;--lo:#8cc6d6;width:100%;display:grid;place-items:end center;padding:8px 0 0;overflow:hidden}.brp canvas{max-width:100%}.brc.off .brp canvas{filter:grayscale(.75) brightness(.6)}.stars10{display:flex;justify-content:space-between;margin-bottom:10px}.stars10 .off canvas{filter:grayscale(1) brightness(1.2);opacity:.4}
 #ladb{position:absolute;right:131px;top:22px;width:53px;height:46px;background:var(--paper);--lo:#f6d79c;display:flex;align-items:center;justify-content:center;gap:1px}#ladb i{display:grid}#ladb i.off canvas,.lads3 .off canvas{filter:grayscale(1) brightness(1.25);opacity:.45}#ladb::after{content:'';position:absolute;inset:-3px 0 -6px}
@@ -593,9 +593,9 @@ const DATA = {
     pui:    { name: 'ปุยฝ้าย',  cook: 20, serve: 60, speed: 50, idea: 30, pay: 500, trait: 'ยิ้มเก่ง',      traitText: 'เสิร์ฟแล้วความพอใจ +5', fx: { mood: 5 }, say: 'ยิ้มฟรีค่ะ แต่ข้าวคิดเงินนะคะ' },
     joke:   { name: 'โจ๊ก',    cook: 25, serve: 40, speed: 55, idea: 65, pay: 450, trait: 'ช่างฝัน',      traitText: 'แต้มวิจัย +10%', fx: { points: 0.10 }, say: 'ถ้าเอาข้าวมาทอดซ้อนข้าวล่ะครับ' },
     mint:   { name: 'มิ้นท์',   cook: 35, serve: 35, speed: 40, idea: 50, pay: 350, trait: 'มือใหม่ไฟแรง', traitText: 'ไม่คิดค่าแรกเข้า', fx: { noFee: 1 }, say: 'หนูทำได้ทุกอย่าง ยกเว้นที่ยังทำไม่เป็นค่ะ' },
-    platu:  { name: 'น้าปลาทู', cook: 58, serve: 30, speed: 50, idea: 40, pay: 750, trait: 'มือย่าง', traitText: 'ชอบอยู่ข้างเตาในสวน เข้าทีมได้เมื่อมีสวนหลังร้าน', need: 'garden', fx: {}, say: 'ควันเข้าตา ไม่ได้ร้องไห้ จริงๆ นะ' },
-    karn:   { name: 'กานต์', cook: 30, serve: 62, speed: 60, idea: 35, pay: 750, trait: 'จำชื่อเก่ง', traitText: 'จำชื่อลูกค้าได้ทุกโต๊ะ เข้าทีมได้เมื่อมีดาดฟ้า', need: 'roof', fx: {}, say: 'สวัสดีครับคุณ... เดี๋ยวนะ อย่าเพิ่งบอก' },
-    mek:    { name: 'เชฟเมฆ', cook: 66, serve: 40, speed: 55, idea: 50, pay: 900, trait: 'ใจเย็น', traitText: 'ใจเย็น ยิ่งคนเยอะยิ่งยิ้ม เข้าทีมได้เมื่อมีห้อง VIP', need: 'vip', fx: {}, say: 'ใจเย็นๆ ไฟแรงได้ แต่คนอย่าแรง' },
+    platu:  { name: 'น้าปลาทู', cook: 58, serve: 30, speed: 50, idea: 40, pay: 750, trait: 'มือย่าง', traitText: 'เข้าครัวแล้วปรุงเร็วขึ้น 8% เข้าทีมได้เมื่อมีสวนหลังร้าน', need: 'garden', fx: { cookFast: 0.08 }, say: 'ควันเข้าตา ไม่ได้ร้องไห้ จริงๆ นะ' },
+    karn:   { name: 'กานต์', cook: 30, serve: 62, speed: 60, idea: 35, pay: 750, trait: 'จำชื่อเก่ง', traitText: 'จำชื่อได้ทุกโต๊ะ เสิร์ฟแล้วความพอใจ +4 เข้าทีมได้เมื่อมีดาดฟ้า', need: 'roof', fx: { mood: 4 }, say: 'สวัสดีครับคุณ... เดี๋ยวนะ อย่าเพิ่งบอก' },
+    mek:    { name: 'เชฟเมฆ', cook: 66, serve: 40, speed: 55, idea: 50, pay: 900, trait: 'ใจเย็น', traitText: 'ยิ่งคนเยอะยิ่งยิ้ม ลูกค้ารออาหารได้นานขึ้น 2 วินาที เข้าทีมได้เมื่อมีห้อง VIP', need: 'vip', fx: { patience: 2 }, say: 'ใจเย็นๆ ไฟแรงได้ แต่คนอย่าแรง' },
     haru: { name: 'เชฟฮารุ', cook: 64, serve: 35, speed: 70, idea: 50, pay: 900, trait: 'มีดคม', traitText: 'เข้าครัวแล้วค่าวัตถุดิบลด 8% ทำจานญี่ปุ่นรสชาติ +8 และปรุงเร็วขึ้น 15%', land: 'jp', fx: { cost: -0.08 }, say: 'ปลาต้องแล่ครั้งเดียว ครั้งที่สองคือแก้ตัว' },
     luca: { name: 'เชฟลูก้า', cook: 68, serve: 50, speed: 65, idea: 55, pay: 1100, trait: 'คุยเก่ง', traitText: 'คุยจนลูกค้าเพลิน รออาหารได้นานขึ้น 2 วินาที ทำจานอิตาลีรสชาติ +8 และปรุงเร็วขึ้น 15%', land: 'it', fx: { patience: 2 }, say: 'พาสต้ารอได้ แต่เรื่องของผมรอไม่ได้' },
     elodie: { name: 'เชฟเอโลดี', cook: 74, serve: 35, speed: 60, idea: 65, pay: 1300, trait: 'จัดจานเป๊ะ', traitText: 'ความพอใจลูกค้าทุกโต๊ะ +4 ทำจานฝรั่งเศสรสชาติ +8 และปรุงเร็วขึ้น 15%', land: 'fr', fx: { cheer: 4 }, say: 'ใบผักเอียงไปสององศา ขอจัดใหม่ค่ะ' },
@@ -3074,6 +3074,27 @@ const angryS = mark(['.....rr...rr.....', '.....rr...rr.....', '....orr...rro...
 const noteS = mark(['....yyyyyyy', '....yyyyyyy', '....yo...yo', '....yo...yo', '....yo...yo', '....yo...yo', '.yyyyo.yyyo', 'yyyyyoyyyyo', 'yyyyo.yyyo.', '.yyo...yo..'], { y: '#ffd34e', o: '#e59a3a' });
 const glow = (g, x, y, r, c, a = .1) => memo(g, ['g', r, c, a].join(), x, y, Math.ceil(r) + 1, Math.ceil(r) + 1, Math.ceil(r) * 2 + 3, Math.ceil(r) * 2 + 3, (g, x, y) => { for (const [k, m] of [[1, 1], [.78, 1.2], [.54, 1.5]]) blob2(g, `rgba(${c},${a * m})`, x, y, r * k); }); // แสงไฟนุ่ม ๆ
 const puffs = (g, x, y, t, r = 1.6) => blob2(g, `rgba(255,255,255,${(.85 * (1 - t)).toFixed(2)})`, x, y, r + t * 1.4); // ไอน้ำ
+// ปลาตัวเล็กหันหัวไปทางที่ว่าย (พิกเซลละครึ่งหน่วย) k ขอบ c ตัว d ลายท้อง w ตาขาว
+const FISH = ['..kkk....', '.kccck..k', 'kwkccckck', 'kccddcccck', '.kdddk.ck', '..kkk...k'];
+function fishPx(g, x, y, c, d, flip) {
+  const C = { k: PAL[0], c, d, w: '#ffffff' };
+  FISH.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') hx(g, C[ch], x + (flip ? 9 - i : i) / 2, y - .5 + j / 2); }));
+}
+// ใบพัด 3 ใบทรงหยดน้ำ
+const FAN = [];
+function fanBlades(g, cx, cy, a) {
+  const k = Math.floor(a % 2.094 / 2.094 * 8), c = FAN[k] || (FAN[k] = mk(18, 18));
+  if (!c.done) { bladePx(c.getContext('2d'), 9, 9, k * 2.094 / 8); c.done = 1; }
+  g.drawImage(c, cx - 9, cy - 9, 18, 18);
+}
+function bladePx(g, cx, cy, a) {
+  for (let y = -8.5; y <= 8.5; y += .5) for (let x = -8.5; x <= 8.5; x += .5) {
+    const r = Math.hypot(x, y); if (r < 1.5 || r > 8.5) continue;
+    let t = (Math.atan2(y, x) - a) % 2.094; if (t < 0) t += 2.094;
+    const wide = 1.35 * Math.sin(Math.PI * Math.min(1, (r - 1) / 8)); if (t > wide) continue;
+    hx(g, PAL[t > wide - .3 ? 25 : 24], cx + x, cy + y);
+  }
+}
 function drawDecor(add, g, P, has, center, lit, clock, N, kx, room, garden35, sells, up, S0) {
   const wall = (x, y, z) => { const [a, b] = P(x, y); return [Math.round(a), Math.round(b) - z]; };
   if (has('radio')) add(.95, () => { const [a, b] = center(0, 0); stand(g, prop('radio'), a - 1, b - 33); const t = clock % 2.4; if (t < 1.6) { const x = a + 12 + Math.round(Math.sin(t * 5) * 2), y = b - 52 - Math.round(t * 8); g.drawImage(noteS, x - 1, y - 5); } });
@@ -3082,13 +3103,13 @@ function drawDecor(add, g, P, has, center, lit, clock, N, kx, room, garden35, se
     const [a, b] = P(4.3 + kx, 1).map(Math.round); stand(g, prop('tank'), a, b);
     for (const [i, c, d] of [[0, '#ff8a3c', '#ffd34e'], [1, '#e8433f', '#ffb0a0'], [2, '#ffd34e', '#fff3b0']]) { // ปลาว่ายไปกลับในกระจกด้านหน้า
       const t = clock * (.35 + i * .1) + i * 1.7, u = Math.abs(t % 2 - 1), r = t % 2 > 1, x = half(a - 12 + u * 14), y = half(b - 30 + u * 7 + i * 2.2);
-      hx(g, PAL[0], x - .5, y - .5, 5, 3); hx(g, c, x, y, 4, 2); hx(g, d, x + 1, y, 1, 2); hx(g, PAL[0], r ? x - 1.5 : x + 4, y - .5, 1.5, 3); hx(g, c, r ? x - 1 : x + 4, y, 1, 2); hx(g, PAL[0], r ? x + 3 : x + .5, y + .5, .5, .5);
+      fishPx(g, x, y, c, d, r);
     }
     const p = clock * 1.2 % 1; rect(g, 5, a + 2, b - 19 - Math.round(p * 9));
   });
   const fan = [5.75 + kx, .45]; if (has('fan')) add(fan[0] + fan[1] + .55, () => { // อยู่หน้านาฬิกา ไม่บังตู้ไม้
     const [a, b] = center(...fan), y = b + 4; blob(g, 9, a, b + 3, 10, 3); stand(g, prop('fan'), a, y); const cx = a, cy = y - 30;
-    for (let k = 0; k < 3; k++) for (let i = 2; i < 9; i++) { const t = clock * 11 + k * 2.094; for (const [w, c] of [[-.22, 25], [0, 24], [.22, 24]]) rect(g, c, Math.round(cx + Math.cos(t + w) * i - .5), Math.round(cy + Math.sin(t + w) * i - .5), i > 3 ? 2 : 1, i > 3 ? 2 : 1); }
+    fanBlades(g, cx, cy, clock * 11);
     rect(g, 0, cx - 2, cy - 2, 4, 4); rect(g, 15, cx - 1, cy - 1, 2, 2);
     for (let i = 0; i < 8; i++) for (const d of [4, 7]) rect(g, 4, Math.round(cx + Math.cos(i * .785) * d - .5), Math.round(cy + Math.sin(i * .785) * d - .5));
   });
@@ -4246,7 +4267,7 @@ const funGain = d => [d.patience && `ลูกค้ารอได้นาน�
 function funCards() { // การ์ดมุมบันเทิง
   const S = G.S, lack = (w, c) => w === 'เงินไม่พอ' ? `ขาดเงินอีก ${baht(c - S.cash)}` : w.startsWith('ต้องมีชื่อเสียง') ? `${w} (ตอนนี้ ${Math.floor(S.pop)})` : w;
   return Object.entries(DATA.fun).map(([f, d]) => { const own = S.fun.includes(f), w = own ? '' : G.funWhy(f), pal = Object.values(DATA.regulars).find(r => r.need === f);
-    return `<div class="item px ${own ? 'on' : ''}"><div class="face d px">${slot('room', f, f === 'cats' ? 2 : f === 'aqua' ? 1.5 : 1)}</div><div style="grid-column:2/-1"><h3>${d.name}</h3><p class="sm">${own ? 'เปิดใช้อยู่' : `<b>${baht(d.cost)}</b>`} ค่าเช่าเพิ่มเดือนละ <b>${fmt(d.rent)}</b></p><p class="sm"><span class="tag">ได้</span>${funGain(d)}</p>${pal ? `<p class="sm"><span class="tag g">ชวน</span>${pal.name}</p>` : ''}${f === 'aqua' ? '<p class="sm"><span class="tag g">ปลดล็อก</span>ชุดฉลาม</p>' : ''}<p class="sm">${d.text}</p></div>${w ? `<p class="full sm bad">${lack(w, d.cost)}</p>` : ''}${own ? '' : `<button class="btn px full" id="f-${f}" data-act="askfun|${f}" ${w ? 'disabled' : ''}>เปิด${d.name}</button>`}</div>`; }).join('');
+    return `<div class="item px ${own ? 'on' : ''}"><div class="face d px">${slot('room', f, f === 'cats' ? 2 : f === 'aqua' ? 1.5 : 1.6)}</div><div style="grid-column:2/-1"><h3>${d.name}</h3><p class="sm">${own ? 'เปิดใช้อยู่' : `<b>${baht(d.cost)}</b>`} ค่าเช่าเพิ่มเดือนละ <b>${fmt(d.rent)}</b></p><p class="sm"><span class="tag">ได้</span>${funGain(d)}</p>${pal ? `<p class="sm"><span class="tag g">ชวน</span>${pal.name}</p>` : ''}${f === 'aqua' ? '<p class="sm"><span class="tag g">ปลดล็อก</span>ชุดฉลาม</p>' : ''}<p class="sm">${d.text}</p></div>${w ? `<p class="full sm bad">${lack(w, d.cost)}</p>` : ''}${own ? '' : `<button class="btn px full" id="f-${f}" data-act="askfun|${f}" ${w ? 'disabled' : ''}>เปิด${d.name}</button>`}</div>`; }).join('');
 }
 function roomCards() { // การ์ดซื้อโต๊ะใหญ่และโซน
   const S = G.S, B = DATA.big, max = B.max[S.size], bw = G.bigWhy();
