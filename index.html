@@ -1153,9 +1153,37 @@ function createGame(saved, onEvent = () => {}) {
   const seats = i => i >= ZONE_AT ? tableAt(i).seats : DATA.big.order.slice(0, S.big).includes(i) ? DATA.big.seats : 2;
   const shut = i => ['garden', 'roof'].includes(zoneOf(i)) && !!S.ev && S.ev.id === 'rain'; // ฝนตกปิดสวนและดาดฟ้า
   const stoveZone = q => q < shop().stoves ? '' : owned().filter(z => DATA.zones[z].stoves)[q - shop().stoves] || ''; // เตาเรียง ในร้าน สวน ดาดฟ้า
+  // จุดทำงานในครัว: 'in0'.. ตามผังร้าน, 'garden0' 'garden1' 'roof0' 'roof1' (0 = หน้าเตา)
+  const stoveKey = q => stoveZone(q) ? stoveZone(q) + '0' : 'in' + q;
+  function stations() {
+    const n = {}, name = (c, j) => { const t = j < shop().stoves ? 'เตา' : !c[0] ? 'อ่างล้าง' : c[1] === 2 ? 'เคาน์เตอร์' : 'โต๊ะหั่น'; n[t] = (n[t] || 0) + 1; return t === 'เตา' && shop().stoves < 2 ? t : t + ' ' + n[t]; };
+    const L = MAP().cook.map((c, j) => ({ key: 'in' + j, at: c, name: name(c, j) }));
+    for (const z of owned().filter(z => DATA.zones[z].stoves)) Z(z).cook.forEach((c, k) => L.push({ key: z + k, at: c, name: (k ? 'ผู้ช่วยเตา' : 'เตา') + (z === 'garden' ? 'สวน' : 'ดาดฟ้า') }));
+    return L.map(o => !o.name.endsWith(' 1') || L.some(p => p.name === o.name.slice(0, -1) + '2') ? o : { ...o, name: o.name.slice(0, -2) });
+  }
+  function spotKeys() { // จุดของคนครัวแต่ละคนตามลำดับ: ที่เลือกไว้ก่อน ที่เหลือใช้จุดเดิมตามลำดับการจ้าง
+    const C = MAP().cook, all = stations().map(o => o.key), used = new Set(), team = S.staff.filter(s => s.role === 'cook'), out = team.map(s => all.includes(s.at) && !used.has(s.at) ? (used.add(s.at), s.at) : null);
+    return out.map((key, i) => { if (key) return key; const q = i % S.stoves.length, k = Math.floor(i / S.stoves.length), z = stoveZone(q);
+      let d = z ? z + Math.min(k, 1) : 'in' + Math.min(q + k * shop().stoves, C.length - 1); if (used.has(d)) d = all.find(a => !used.has(a)) || d; used.add(d); return d; });
+  }
+  function duties() { // คนครัวแต่ละคนดูแลเตาไหน: ยืนหน้าเตาไหนดูแลเตานั้น คนอื่นรับเตาที่ยังไม่มีคนก่อน
+    const n = S.stoves.length, key = spotKeys(), at = key.map(k => { for (let q = 0; q < n; q++) if (stoveKey(q) === k) return q; return -1; });
+    return at.map((q, i) => { if (q >= 0) return q; for (let f = 0; f < n; f++) if (!at.includes(f)) return at[i] = f;
+      const z = key[i].replace(/\d+$/, ''); for (let f = 0; f < n; f++) if (z !== 'in' && stoveZone(f) === z) return f; return i % n; });
+  }
   function cookSpot(i) { // คนครัวคนที่ i ยืนที่ไหน
-    const q = i % S.stoves.length, k = Math.floor(i / S.stoves.length), z = stoveZone(q), C = MAP().cook;
-    return z ? Z(z).cook[Math.min(k, 1)] : C[Math.min(q + k * shop().stoves, C.length - 1)];
+    const key = spotKeys()[i], o = stations().find(o => o.key === key); return o ? o.at : MAP().cook[0];
+  }
+  const spotOf = id => { const key = spotKeys()[cooks().indexOf(id)]; return stations().find(o => o.key === key); };
+  const spotUser = key => cooks()[spotKeys().indexOf(key)];
+  function setSpot(id, key) {
+    const team = cooks(), i = team.indexOf(id); if (i < 0 || !stations().some(o => o.key === key)) return false;
+    const keys = spotKeys(), before = new Set(duties()), mine = keys[i], j = keys.indexOf(key);
+    keys[i] = key; if (j >= 0 && j !== i) keys[j] = mine;
+    team.forEach((c, k) => { S.staff.find(s => s.id === c).at = keys[k]; });
+    const after = new Set(duties()), lost = [...before].filter(q => !after.has(q)), got = [...after].filter(q => !before.has(q));
+    lost.forEach((q, k) => { const g = got[k]; if (g !== undefined) [S.stoves[q], S.stoves[g]] = [S.stoves[g], S.stoves[q]]; }); // จานที่ค้างบนเตาย้ายตามคน ไม่ถูกทิ้งไว้
+    return true;
   }
   const crew = id => id === 'owner' ? S.own : S.staff.find(s => s.id === id); // เลเวลและค่าที่เพิ่มแล้ว
   function who(id) { // ค่าความสามารถปัจจุบัน = ค่าตั้งต้น + เลเวล + ฝึก
@@ -1552,11 +1580,11 @@ function createGame(saved, onEvent = () => {}) {
     }
   }
   function kitchenTick(dt) { // คนครัวแบ่งกันตามเตา คนที่เกินมาช่วยเตาเดียวกัน
-    const team = cooks(), n = S.stoves.length;
+    const team = cooks(), n = S.stoves.length, duty = duties(), stand = team.map((_, i) => String(cookSpot(i)));
     for (let q = 0; q < n; q++) {
       let ids = S.workers.filter(w => {
         const i = team.indexOf(w.id); if (w.path.length) return false;
-        return i >= 0 ? i % n === q && String(cell(w)) === String(cookSpot(i)) : q === 0 && w.task && w.task.type === 'cook';
+        return i >= 0 ? duty[i] === q && String(cell(w)) === stand[i] : q === 0 && w.task && w.task.type === 'cook';
       }).map(w => w.id);
       if (!ids.length && S.stoves[q] && !team.length) ids = ['owner']; // เจ้าของตั้งเตาทิ้งไว้แล้วไปเสิร์ฟ
       if (!ids.length) continue;
@@ -1648,7 +1676,7 @@ function createGame(saved, onEvent = () => {}) {
     if (w.hold && w.task) { const g = guest(w.task.g); if (g && g.st === 'food') for (const d of w.task.dishes || []) S.pass.push({ g: g.id, dish: d, cook: w.task.cook, taste: w.task.taste }); }
     w.task = null; w.hold = null; w.path = []; w.x = Math.round(w.x); w.y = Math.round(w.y);
   }
-  function setRole(id, role) { S.staff.find(s => s.id === id).role = role; S.workers.forEach(w => { if (w.id === id || w.id === 'owner' && w.task && w.task.type === 'cook') dropTask(w); }); }
+  function setRole(id, role) { const me = S.staff.find(s => s.id === id); me.role = role; delete me.at; S.workers.forEach(w => { if (w.id === id || w.id === 'owner' && w.task && w.task.type === 'cook') dropTask(w); }); }
   function fire(id) {
     dropTask(S.workers.find(w => w.id === id));
     S.workers = S.workers.filter(w => w.id !== id); S.staff = S.staff.filter(s => s.id !== id);
@@ -1800,7 +1828,7 @@ function createGame(saved, onEvent = () => {}) {
     if (moved) { settle(); for (const w of S.workers) { const g = w.task && w.path.length && w.task.type !== 'cook' && guest(w.task.g); if (g && g.table >= 0) go(w, w.task.type === 'carry' && w.task.ph === 0 ? pickAt(w.task.g) : tableAt(g.table).s); } reroute(); }
   }
   const lesson = () => gift(DATA.tutor.reward, 0); // รางวัลเรียนจบ
-  return { fameStars, starNow, branches, branchPay, branchSum, nextBranch, branchWhy, openBranch, lookSet, lookAmb, ownLook, lookCost, setLook, lesson, ladNow, ladNeeds, ladReady, airScore, canGuess, guess, howOpen, plates, stars, landMul, allStars, foundIn, nextLand, landNeeds, landWhy, openLand, funWhy, buyFun, funFx, regularNeed, mascotNow, checkMascots, stoveZone, shut, feastFor, feastOf, feastYes, feastNo, feastOdds, sellWhy, buySell, setSelling, outPrice, has, rent, staffMax, seats, tableIds, tableAt, bigWhy, buyBig, zoneWhy, buyZone, get S() { return S; }, judges, taste, cupOf, cupTop, cupShut, cupWhy, cupGuess, comeback, enterCup, cupHit, cupFinish, tick, hearts, album, claimAlbum, tapGuest, tapCat, found, hire, fire, setRole, clue, clueKind, clueNext, clueList, research, toggleMenu, fee, salary, wages, bill, who, crew, shop, price, cost, extra, isFresh, isOpen, checkOpen, patience, ambience, trainCost, train, buyDecor, placeDecor, expand };
+  return { fameStars, starNow, branches, branchPay, branchSum, nextBranch, branchWhy, openBranch, lookSet, lookAmb, ownLook, lookCost, setLook, lesson, ladNow, ladNeeds, ladReady, airScore, canGuess, guess, howOpen, plates, stars, landMul, allStars, foundIn, nextLand, landNeeds, landWhy, openLand, funWhy, buyFun, funFx, regularNeed, mascotNow, checkMascots, stoveZone, shut, feastFor, feastOf, feastYes, feastNo, feastOdds, sellWhy, buySell, setSelling, outPrice, has, rent, staffMax, seats, tableIds, tableAt, bigWhy, buyBig, zoneWhy, buyZone, get S() { return S; }, judges, taste, cupOf, cupTop, cupShut, cupWhy, cupGuess, comeback, enterCup, cupHit, cupFinish, tick, hearts, album, claimAlbum, tapGuest, tapCat, found, hire, fire, setRole, stations, spotOf, spotUser, setSpot, clue, clueKind, clueNext, clueList, research, toggleMenu, fee, salary, wages, bill, who, crew, shop, price, cost, extra, isFresh, isOpen, checkOpen, patience, ambience, trainCost, train, buyDecor, placeDecor, expand };
 }
 
 /* ---------- เซฟ: ส่งออก/นำเข้า ---------- */
@@ -3393,14 +3421,15 @@ function drawFrame(g, W, H, P, stage, S, clock, patience = DATA.patience) {
     });
   }
   if (S.sell.includes('window')) { const [a, b] = P(N + KIOSK_AT[0], N + KIOSK_AT[1]).map(fl), x = a - KIOSK[0] / 2, y = b - KIOSK[1] / 2, key = 2 * N + .2; add(key, () => stand(g, prop('kiosk'), x + prop('kiosk').width / 2, y + prop('kiosk').height)); add(key + .02, () => { if (!S.selling || S.feast && S.feast.st === 'now') { const u = x + 22, v = y + 38; hx(g, PAL[0], u - 9, v - 5, 18, 10); hx(g, '#fff3d6', u - 8.5, v - 4.5, 17, 9); hx(g, '#d93f3c', u - 6, v - 1, 12, 1.5); } }); }
-  for (const w0 of S.workers) { const post = !w0.path.length && w0.dir === 'y-', w = post && !w0.x && w0.y === 1 ? { ...w0, dir: 'x-' } : post && w0.x === 2 && w0.y === 2 ? { ...w0, dir: 'y+' } : w0; // คนล้างหันหาอ่าง คนจัดจานหันหาเคาน์เตอร์
+  for (const w0 of S.workers) { const post = !w0.path.length && w0.dir === 'y-', w = post && !w0.x && w0.y === 1 ? { ...w0, dir: 'x-' } : post && (w0.x === 2 || w0.x === 3) && w0.y === 2 ? { ...w0, dir: 'y+' } : w0; // คนล้างหันหาอ่าง คนจัดจานหันหาเคาน์เตอร์
   const wp = aside('w' + w.id, room(w.x, w.y), N, post && (w.y === 1 || w.y === -4 || w !== w0));
   add(deep(...wp) + .52, () => { if (inWall(...wp, N)) return;
     const cooking = S.stoves.some(q => q) && post && (w.y === 1 || w.y === -4 || w !== w0);
     const [a, b] = center(...wp), d = w.dir || 'y+', back = d.endsWith('-'), flip = d === 'y+' || d === 'x-';
     const L = w.task && w.task.dishes || [], AT = [[[0, 0]], [[-4.5, -1], [4.5, 1]], [[0, -5], [-5.5, 0], [5.5, 0.5]]], plate = () => { if (!w.hold) return; const l = (L.length > 1 ? L : [w.hold]).slice(0, 3), [hx, hy] = holdAt(w.id, back, w.path.length ? [1, 0, 2, 0][gait(w.id, wp)] : 0); l.forEach((d2, i) => { const [u, v] = AT[l.length - 1][i]; stand(g, mini(d2), a + (flip ? -hx : hx) + u * (back ? .6 : 1), b + hy + v * (back ? .6 : 1)); }); };
     const under = back; if (under) plate(); // หันหลัง: จานอยู่ข้างหน้าตัว โผล่ด้านข้าง
-    actor(w, LOOKS[w.id], false, cooking ? Math.floor(clock * 5) % 2 : 0, w.hold, wp);
+    const [ha, hb] = actor(w, LOOKS[w.id], false, cooking ? Math.floor(clock * 5) % 2 : 0, w.hold, wp);
+    if ((S.staff.find(s => s.id === w.id) || {}).role === 'cook') HITS.push({ chef: 1, id: w.id, a: ha, b: hb + 22 });
     if (!under) plate();
   }); }
   // รั้วเตี้ยด้านหน้า
@@ -4217,7 +4246,8 @@ function todayHud() {
 const albumReady = () => { const a = DATA.album[G.S.claimed]; return !!a && G.album() >= a[0]; };
 function tapStage(e) { // แตะแมว หรือแตะลูกค้าที่มีเหรียญบนหัว
   const r = view.getBoundingClientRect(), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, reach = Math.max(14, 26 * k);
-  const d = h => Math.hypot(h.a - x, h.b - y), h = HITS.filter(h => d(h) < reach).sort((a, b) => !!a.ask - !!b.ask || d(a) - d(b))[0]; if (!h || !started) return;
+  const d = h => Math.hypot(h.a - x, h.b - y), h = HITS.filter(h => d(h) < reach).sort((a, b) => !!a.chef - !!b.chef || !!a.ask - !!b.ask || d(a) - d(b))[0]; if (!h || !started) return;
+  if (h.chef) { if (!tutNow()) ACT.station(h.id); return; }
   if (h.cat) { const n = G.tapCat(); SND.play('cat'); FX.push({ cat: 1, age: 0 }); $('talk').textContent = n ? `แมวร้องเหมียว ได้แต้มวิจัย ${n} แต้ม` : ['เหมียว', 'แมวหาวใส่', 'แมวขอปลาทูหนึ่งตัว', 'ครืดๆ'][Math.floor(Math.random() * 4)]; talkT = 3; return; }
   if (h.ask) return askGuess(h.id);
   const g = G.S.guests.find(q => q.id === h.id), c = g && G.tapGuest(h.id); if (c) { SND.play('coin'); FX.push({ x: g.x, y: g.y, text: '+' + c, age: 0 }); }
@@ -4336,6 +4366,7 @@ const PAGE = {
       const acts = !h ? `<div class="row"><button class="btn px" data-act="hire|${id}|cook" ${cant ? 'disabled' : ''}>จ้างเข้าครัว</button><button class="btn px" data-act="hire|${id}|serve" ${cant ? 'disabled' : ''}>จ้างเสิร์ฟ</button></div>${zone || !full && cant ? `<p class="sm bad" style="margin-top:8px">${zone ? `ต้องซื้อ${zone.replace('VIP', 'VIP ')}ก่อน` : `เงินไม่พอจ่ายค่าแรกเข้า ${baht(fee)}`}</p>` : ''}`
         : fireAsk === id ? `<p class="sm">ให้${p.name}ออกจากร้านใช่ไหม เลเวลและที่ฝึกไว้จะหายไป จ้างใหม่ต้องจ่ายค่าแรกเข้าอีกครั้ง</p><div class="row"><button class="btn px" data-act="fire|${id}">ให้ออก</button><button class="btn px lite" data-act="keep">ไม่ให้ออก</button></div>`
         : `<div class="row"><button class="btn px ${h.role === 'cook' ? 'alt' : 'lite'}" aria-pressed="${h.role === 'cook'}" data-act="role|${id}|cook">ครัว</button><button class="btn px ${h.role === 'serve' ? 'alt' : 'lite'}" aria-pressed="${h.role === 'serve'}" data-act="role|${id}|serve">เสิร์ฟ</button><button class="btn px lite" data-act="askfire|${id}">ให้ออก</button></div>
+          ${h.role === 'cook' ? `<button class="btn px lite wide" style="margin-top:12px" id="s-${id}" data-act="station|${id}">จุดยืน: ${G.spotOf(id).name} (แตะเพื่อเปลี่ยน)</button>` : ''}
           <button class="btn px wide" style="margin-top:12px" id="t-${id}" aria-expanded="${trainOpen === id}" data-act="opentrain|${id}">${trainOpen === id ? 'ปิดการฝึก' : left > 0 ? `ฝึก (ฝึกได้อีก ${left} ครั้ง)` : 'ฝึก'}</button>
           ${trainOpen === id ? `<div class="train"><p class="sm">ฝึก 1 ครั้งเพิ่ม ${T.gain} ใช้ <b>${fmt(cost)} บาท</b> และ <b>${T.points} แต้มวิจัย</b></p>${why ? `<p class="bad sm">${why}</p>` : ''}<div class="grid two">${Object.entries(DATA.skills).map(([k, n]) => `<button class="pick px" id="t-${id}-${k}" data-act="train|${id}|${k}" ${why || p[k] >= DATA.skillMax ? 'disabled' : ''}>${n}<small>${p[k] >= DATA.skillMax ? 'เต็มแล้ว' : `${p[k]} เป็น ${Math.min(DATA.skillMax, p[k] + T.gain)}`}</small></button>`).join('')}</div></div>` : ''}`;
       return `<div class="item px ${h ? 'on' : ''}"><div class="face px">${slot('face', id, 3)}</div><div style="grid-column:2/-1"><h3>${p.name}</h3><p class="sm">เงินเดือน <b>${fmt(G.salary(id))} บาท</b> ${h ? '' : fee ? `แรกเข้า ${fee}` : 'ไม่มีค่าแรกเข้า'}</p><p class="sm"><span class="tag">${p.trait}</span>${p.traitText}</p></div>${h ? lvl(h) : ''}${stats(p)}${h ? '' : `<p class="full say">${p.say}</p>`}<div class="full">${acts}</div></div>`;
@@ -4738,6 +4769,11 @@ const ACT = {
     ask(`<h2>${d.secret ? 'เจอคู่ผสมลับ' : 'ได้สูตรใหม่'}</h2><div style="display:grid;place-items:center">${slot('plate', r.id, 4)}</div><p style="font-size:20px;font-weight:500">${d.name}</p>${LAND[r.id] ? `<p><span class="fl">${slot('flag', LAND[r.id], 2)}</span> จาน${DATA.lands[LAND[r.id]].name} เจอแล้ว ${G.foundIn(LAND[r.id])} จาก ${landList(LAND[r.id]).length} จาน</p>` : ''}${taste(d)}<p>ขาย ${G.price(r.id)} บาท ต้นทุน ${G.cost(r.id)} บาท</p><p class="sm">${r.onMenu ? 'เพิ่มลงเมนูที่ขายแล้ว' : 'เมนูเต็มแล้ว ไปสลับจานได้ที่หน้าเมนู'}</p>${fresh1 ? `<p class="good"><b>สมุดสะสมเพิ่มเป็น ${G.album()} แบบ</b></p>` : ''}${G.clueList(lab.l).length ? `<p class="sm">${tellClue()}</p>` : ''}<button class="btn px wide" data-act="ok">เยี่ยมเลย</button>`);
   },
   hire(id, role) { const e = G.hire(id, role); toast(e || `${DATA.staff[id].name}เข้าทีมแล้ว`); render(true); save(true); },
+  station(id) { // เลือกจุดยืนของคนครัว
+    const now = G.spotOf(id).key;
+    ask(`<h2>ให้${DATA.staff[id].name}ยืนตรงไหน</h2><p class="sm">จุดที่มีคนอยู่แล้วจะสลับที่กัน</p><div class="grid two">${G.stations().map(o => { const who = G.spotUser(o.key); return `<button class="pick px" aria-pressed="${o.key === now}" data-act="setstation|${id}|${o.key}">${o.name}<small>${o.key === now ? 'อยู่ตรงนี้' : who ? DATA.staff[who].name : 'ว่าง'}</small></button>`; }).join('')}</div><button class="btn px wide" style="margin-top:16px" data-act="ok">ปิด</button>`);
+  },
+  setstation(id, key) { if (G.setSpot(id, key)) { closeAsk(); toast(`${DATA.staff[id].name}ย้ายไป${G.spotOf(id).name}แล้ว`); if (open) render(true); save(true); } },
   opentrain(id) { trainOpen = trainOpen === id ? null : id; fireAsk = null; render(true); },
   train(id, k) { careful(G.trainCost(id), `ฝึก${DATA.skills[k]}ให้${DATA.staff[id].name}`, 'ฝึกเลย', () => { const e = G.train(id, k); toast(e || `${DATA.staff[id].name} ${DATA.skills[k]} +${DATA.train.gain}`); render(true); save(); }); },
   buy(k) {
